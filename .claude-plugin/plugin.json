@@ -1,0 +1,21 @@
+{
+  "name": "jstack",
+  "displayName": "jstack",
+  "version": "0.1.0",
+  "description": "Claude Code port of Lauren Tan's pstack: rigorous agent workflows, playbooks, principles, verification, and reporting, changed only where Claude Code differs.",
+  "author": {
+    "name": "jangsadanjjak"
+  },
+  "homepage": "https://github.com/jangsadanjjak/jstack",
+  "repository": "https://github.com/jangsadanjjak/jstack",
+  "license": "MIT",
+  "keywords": [
+    "jstack",
+    "jstack-mode",
+    "workflow",
+    "principles",
+    "subagents",
+    "unslop",
+    "verification"
+  ]
+}

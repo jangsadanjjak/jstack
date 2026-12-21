@@ -1,0 +1,32 @@
+# Run jstack's /correct pass on a schedule (default branch only).
+# Copy to .github/workflows/jstack-nightly.yml. Secret: see jstack-review.yml.
+# The cron below is 18:13 UTC, which is 03:13 in Korea (UTC+9).
+name: jstack nightly
+on:
+  schedule:
+    - cron: "13 18 * * *"
+  workflow_dispatch:
+jobs:
+  correct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          plugin_marketplaces: "https://github.com/jangsadanjjak/jstack.git"
+          plugins: "jstack@jstack"
+          prompt: |
+            /jstack:correct Find the mistakes agents repeated in this repository since the last run and fix the most frequent class.
+            Work on a new branch named jstack/correct-<date>. Push it. Never push to the default branch and never merge.
+            End with the class, its evidence, the level you chose, and the branch name.
+          claude_args: |
+            --max-turns 120

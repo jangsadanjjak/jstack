@@ -1,0 +1,30 @@
+# Mention @claude in an issue or PR comment to start work in the jstack style.
+# Copy to .github/workflows/jstack-mention.yml. Secret: see jstack-review.yml.
+name: jstack mention
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+jobs:
+  claude:
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          plugin_marketplaces: "https://github.com/jangsadanjjak/jstack.git"
+          plugins: "jstack@jstack"
+          claude_args: |
+            --append-system-prompt "Work in the jstack style. Read the jstack-mode skill (skills/jstack-mode/SKILL.md in the installed jstack plugin, under ~/.claude/plugins/) and follow it. When the request names /jstack:<skill>, read that skill's SKILL.md beside it and follow it. Never merge."
