@@ -1,7 +1,7 @@
 {
   "name": "jstack",
   "displayName": "jstack",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Claude Code port of Lauren Tan's pstack: rigorous agent workflows, playbooks, principles, verification, and reporting, changed only where Claude Code differs.",
   "author": {
     "name": "jangsadanjjak"
