@@ -4,6 +4,61 @@
 
 이 장에서는 플러그인을 깔고, 역할마다 쓸 모델을 고르고, 첫 작업을 돌릴 준비를 합니다.
 
+## 새 컴퓨터에서 한 번에 준비하기
+
+새 컴퓨터(Ubuntu 22.04나 24.04. 윈도우의 WSL2 또는 서버의 VM)에서는 스크립트 하나로 같은 환경을 만듭니다. 이미 Claude Code를 쓰고 있다면 이 절은 건너뛰고 「플러그인 깔기」로 가세요.
+
+```bash
+cd ~
+curl -fsSLO https://raw.githubusercontent.com/jangsadanjjak/jstack/main/scripts/bootstrap.sh
+bash bootstrap.sh <GitHub 계정/저장소>
+```
+
+예: `bash bootstrap.sh jangsadanjjak/dnajjak`. 저장소를 적지 않으면 도구만 깝니다.
+
+**스크립트가 하는 일** (여러 번 돌려도 됩니다. 이미 깔린 것은 건너뜁니다)
+
+| 차례 | 하는 일 |
+|---|---|
+| 1 | 기본 도구: git, curl, 빌드 도구, 한글 글꼴, tmux |
+| 2 | GitHub 도구 `gh` (GitHub의 공식 저장소에서) |
+| 3 | Docker. WSL에서는 윈도우의 Docker Desktop이 붙어 있는지만 보고, 서버의 VM에서는 직접 깝니다 |
+| 4 | Node 22 (nvm으로) |
+| 5 | bun |
+| 6 | Claude Code와 jstack 플러그인 |
+| 7 | GitHub 로그인. 브라우저가 열리면 승인합니다 |
+| 8 | 저장소를 `~/work/` 아래에 받고, 꾸러미와 화면 검증용 브라우저를 깝니다 |
+
+**스크립트가 하지 않는 일** (비밀 값이 걸려 있어 사람이 직접 합니다)
+
+1. 새 터미널을 열고 저장소 폴더에서 `npm run gate`를 돌려 봅니다. 통과하면 실행 환경은 다 된 것입니다.
+2. `claude`를 켜고 구독 계정으로 로그인합니다.
+3. Claude Code 안에서 `/jstack:setup-jstack`으로 모델과 예산을 고릅니다(아래 「모델 고르기」).
+4. 자동 리뷰를 쓰는 저장소라면 비밀 값은 저장소에 이미 들어 있으니 다시 넣지 않아도 됩니다([9장](./09-auto-review-and-start.md)).
+
+스크립트는 끝날 때 남은 일을 그 컴퓨터에 맞춰 다시 알려 줍니다.
+
+**윈도우(WSL2)에서 먼저 할 것**
+
+- Docker Desktop을 깔아 켜고, Settings → Resources → WSL integration에서 쓰는 Ubuntu를 켭니다.
+- 스크립트는 리눅스 쪽 홈(`~`)에서 돌립니다. 윈도우 폴더(`/mnt/c/...`)에서는 매우 느려서 스크립트가 멈추고 알려 줍니다.
+- WSL이 쓰는 메모리는 윈도우의 `C:\Users\<이름>\.wslconfig`에서 정합니다. 세션 하나에 8GB, 둘을 함께 돌리려면 16GB쯤이 필요합니다. 고친 뒤 PowerShell에서 `wsl --shutdown`을 칩니다.
+
+  ```ini
+  [wsl2]
+  memory=16GB
+  processors=8
+  networkingMode=mirrored
+  ```
+
+**서버의 VM에서 알아 둘 것**
+
+- 스크립트가 Docker를 깔고 사용자를 docker 그룹에 넣습니다. 그룹은 다시 로그인해야 적용됩니다.
+- 접속이 끊겨도 작업이 이어지게 하려면 `tmux` 안에서 `claude`를 켭니다. `tmux new -s work`로 열고, 다시 붙을 때는 `tmux attach -t work`입니다.
+- 이 VM에는 운영 서버에 닿는 값(운영 DB 주소, 운영 키)을 두지 않습니다.
+
+**확인한 것과 확인하지 못한 것**: 스크립트의 문법과, 플러그인을 까는 두 명령(`claude plugin marketplace add`, `claude plugin install`)이 있는 것은 확인했습니다. 새 컴퓨터에서 처음부터 끝까지 돌려 본 것은 아닙니다. 중간에 멈추면 화면의 마지막 글을 보고 그 단계만 손으로 한 뒤 다시 돌리면 됩니다.
+
 ## 플러그인 깔기
 
 터미널에서 `claude`로 Claude Code를 켜고 입력합니다.
@@ -20,7 +75,8 @@ Claude Code는 플러그인 명령 앞에 플러그인 이름을 붙입니다. �
 터미널 명령으로 깔 수도 있습니다.
 
 ```bash
-claude plugin install jstack --marketplace jangsadanjjak/jstack
+claude plugin marketplace add jangsadanjjak/jstack
+claude plugin install jstack@jstack
 ```
 
 업데이트는 자동으로 되지 않습니다. 새 판은 `claude plugin update jstack@jstack`으로 받거나, `/plugin` → **Marketplaces** 탭 → `jstack` → 자동 업데이트 켜기로 받습니다.
