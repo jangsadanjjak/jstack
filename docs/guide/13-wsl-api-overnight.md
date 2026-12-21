@@ -227,10 +227,40 @@ cd ~/work/<저장소> && git worktree list && git branch && gh pr list
 
 새 작업 폴더, 새 브랜치, 새 풀 리퀘스트가 생기면 진행 중입니다. 처음 몇 분은 명세를 읽느라 아무 변화가 없을 수 있습니다.
 
-지금 하는 일을 실시간으로 보려면 Claude Code의 대화 기록 파일을 봅니다. 날것이라 읽기 어렵지만 줄이 계속 올라오면 일하는 중입니다. `Ctrl+C`로 빠져나와도 작업에는 영향이 없습니다.
+**무엇을 하고 있는지 보기.** 주 작업자는 일을 하위 작업자에게 맡기고 기다리는 동안이 깁니다. 그래서 두 기록을 봅니다.
+
+주 작업자의 최근 동작 열 개:
 
 ```bash
-tail -f "$(ls -t ~/.claude/projects/*/*.jsonl | head -1)"
+grep -o '"description":"[^"]*"' "$(ls -t ~/.claude/projects/*/*.jsonl | head -1)" | tail -10
+```
+
+"잠깐 쉼", "작업자가 도는 동안 깨울 타이머" 같은 줄만 보이면 하위 작업자를 기다리는 중입니다.
+
+하위 작업자가 지금 하는 동작:
+
+```bash
+grep -o '"description":"[^"]*"' "$(ls -t ~/.claude/projects/*/*/subagents/*.jsonl | head -1)" | tail -15
+```
+
+주 작업자가 하위 작업자에게 맡긴 일의 앞부분 400자:
+
+```bash
+grep -o '"prompt":"[^"]\{0,400\}' "$(ls -t ~/.claude/projects/*/*.jsonl | head -1)" | tail -1
+```
+
+최근 10분 안에 바뀐 기록 파일(주 작업자와 하위 작업자 모두):
+
+```bash
+find ~/.claude/projects -name '*.jsonl' -mmin -10
+```
+
+**어떤 파일을 고치고 있는지 보기.** `git worktree list`에 작업 폴더가 따로 있으면 그 경로로, 없으면 저장소 폴더에서 봅니다. 작업자가 저장소 폴더에서 바로 일할 때가 있으니 이때는 **보기만** 합니다(`git checkout`, `git pull`, 서버 띄우기 금지).
+
+```bash
+git -C <경로> branch --show-current
+git -C <경로> status --short
+git -C <경로> diff --stat
 ```
 
 요청문에 적은 브랜치를 작업이 봤는지 알고 싶으면:
@@ -314,7 +344,8 @@ tail -150 ~/overnight.log
 
 - 프로모션 크레딧 열쇠로 대화형은 잔액 오류, `claude -p`는 답이 나옴.
 - `claude -p … --permission-mode auto`가 tmux 안에서 작업 폴더와 브랜치를 스스로 만들며 진행함.
-- 대화 기록 파일이 `~/.claude/projects/*/*.jsonl`에 쌓이고 `grep`으로 찾을 수 있음.
+- 주 작업자의 기록은 `~/.claude/projects/<폴더>/<세션>.jsonl`, 하위 작업자의 기록은 `~/.claude/projects/<폴더>/<세션>/subagents/agent-*.jsonl`에 쌓이고, 8절의 `grep` 줄로 최근 동작과 맡긴 일을 읽을 수 있음.
+- 작업자가 따로 작업 폴더를 만들지 않고 저장소 폴더에서 바로 브랜치를 바꿔 일하는 경우가 있음.
 - 12절 표의 증상과 처리.
 
 **확인하지 못한 것**
