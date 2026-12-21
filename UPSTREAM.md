@@ -55,7 +55,22 @@
 
 ### F. 문서
 
-`README.md`, `docs/guide/`(11장), `docs/not-ported.md`, 이 파일, `CLAUDE.md`는 jstack에서 새로 썼습니다.
+`README.md`, `docs/guide/`(12장), `docs/not-ported.md`, 이 파일, `CLAUDE.md`는 jstack에서 새로 썼습니다.
+
+## 참고한 다른 자료
+
+### 보리스 체르니 팁 모음 (0.1.2)
+
+| 항목 | 값 |
+|---|---|
+| 저장소 | https://github.com/SKZL-AI/boris-cherny-claude-code-playbook |
+| 커밋 | `14fac4d` (2026-12-21) |
+| 허가 | MIT, Copyright (c) 2026 SAKIZLI.AI (Furkan Sakizli) |
+| 성격 | 보리스 체르니의 공개 발언을 제3자가 모아 정리한 것. 본인의 글이 아니고, AI가 날마다 자동으로 고침 |
+
+- **가져온 것**: `TIPS.md`의 팁 가운데 29개를 골라 뜻을 우리말로 다시 써서 [안내서 12장](./docs/guide/12-claude-code-tips.md)에 넣었습니다(여러 세션, worktree, 계획 모드, 권한, 훅, 대화 다루기, `/effort`, 검증). 토큰 이야기는 [10장](./docs/guide/10-saving-tokens.md) 8~10절에 더했습니다. 기능마다 Claude Code 2.1.353의 `--help`와 공식 문서로 있는지 확인했습니다. 권한 본보기 [`templates/claude/settings.example.json`](./templates/claude/settings.example.json)은 공식 문서의 형식으로 새로 썼습니다.
+- **가져오지 않은 것**: 자동 설정 방식(`IMPLEMENTATION-GUIDE.md`를 `claude -p`로 통째로 실행), `.claude/`·`routines/`의 명령·에이전트 본보기, 팀·비용 이야기, 특정 모델 판에 매인 말, 확인하지 못한 기능. jstack 방식과 부딪히는 팁(틀릴 때마다 `CLAUDE.md`에 적기 등)은 12장 "따르지 않는 것"에 까닭과 함께 적었습니다.
+- 스킬·원칙·플레이북 본문은 바꾸지 않았습니다. 그 저장소의 글을 그대로 옮긴 것이 없어 `LICENSE`는 바꾸지 않았습니다.
 
 ## 점검 결과 (옮긴 시점)
 
