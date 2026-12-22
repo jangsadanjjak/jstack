@@ -49,8 +49,8 @@ Claude Code를 켜고 아래 두 줄을 차례로 입력합니다.
 | [babysit](./skills/jstack-mode/playbooks/babysit.md) | 풀 리퀘스트(PR)를 합칠 수 있는 상태까지 돌볼 때 (충돌, 리뷰 댓글, CI) |
 | [shipping](./skills/jstack-mode/playbooks/shipping.md) | 쌓인 PR을 하나씩 따로 검증하고 아래부터 합칠 때 |
 | [autonomous run](./skills/jstack-mode/playbooks/autonomous-run.md) | 긴 일을 멈추지 않고 끝까지 몰고 갈 때 |
-| [autopilot-full](./skills/jstack-mode/playbooks/autopilot-full.md) | 서로 상관없는 PR 여러 개를 합치기까지 맡길 때 |
-| [autopilot-stack](./skills/jstack-mode/playbooks/autopilot-stack.md) | autopilot-full과 같되 합치기는 사람이 할 때 |
+| [autopilot-full](./skills/jstack-mode/playbooks/autopilot-full.md) | 서로 상관없는 PR 여러 개를 합치기까지 맡길 때. 코드를 쓰지 않은 검증자 무리가 따로 확인한 뒤에만 |
+| [autopilot-stack](./skills/jstack-mode/playbooks/autopilot-stack.md) | autopilot-full과 같되 합치기는 사람이 할 때. 밤샘의 기본 |
 | [session pickup](./skills/jstack-mode/playbooks/session-pickup.md) | 이전 세션이 하던 일을 이어받을 때 |
 | [pause safely](./skills/jstack-mode/playbooks/pause-safely.md) | 하던 일을 깨끗하게 멈춰 두고 나중에 이을 때 |
 | [multi-phase plan](./skills/jstack-mode/playbooks/multi-phase-plan.md) | 여러 단계나 여러 PR에 걸친 일의 계획만 세울 때 |

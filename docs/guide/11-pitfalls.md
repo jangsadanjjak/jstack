@@ -48,7 +48,8 @@
 - **비공개 저장소라 설치가 안 된다.** 내 컴퓨터에서는 `gh auth login`처럼 git 인증이 되어 있어야 `/plugin marketplace add jangsadanjjak/jstack`이 됩니다.
 - **`gh pr create`가 막힌다.** REST 길 `gh api repos/<owner>/<repo>/pulls`로 엽니다([5장](./05-verification.md#pr-열기)).
 - **`/loop`로 jstack 명령을 반복시킨다.** 반복 실행 때는 글로만 전달됩니다. 평범한 문장으로 반복시키거나 예약 작업을 쓰세요([9장](./09-auto-review-and-start.md)).
+- **밤샘 요청에 "합쳐"를 넣거나, `gh pr merge`를 `ask`에만 둔다.** 화면 없는 `--permission-mode auto`에서는 확인 창에 답할 사람이 없습니다. 기본은 Autopilot-stack으로 merge-ready에서 멈추고, `Bash(gh pr merge *)`는 `.claude/settings.json`의 `deny`에 둡니다([8장](./08-overnight.md), [13장](./13-wsl-api-overnight.md)).
 
-이게 안내서의 끝입니다. 건너뛰었다면 [설치](./01-setup.md)로 돌아가 진짜 일을 하나 돌려 보세요. 습관은 읽어서가 아니라 써서 붙습니다.
+이 장 다음은 [12장](./12-claude-code-tips.md)과 [13장](./13-wsl-api-overnight.md)입니다. 건너뛰었다면 [설치](./01-setup.md)로 돌아가 진짜 일을 하나 돌려 보세요. 습관은 읽어서가 아니라 써서 붙습니다.
 
-[차례로](./README.md)
+다음: [Claude Code라는 도구를 다루는 요령](./12-claude-code-tips.md)

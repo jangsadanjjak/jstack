@@ -4,6 +4,10 @@
 
 [8장](./08-overnight.md)은 **무엇을 어떻게 맡길지**(계약서)를 다룹니다. 이 장은 **손으로 하는 순서**입니다. WSL 창을 여는 것부터, Claude API 크레딧으로 화면 없이 작업을 돌려 두고 자러 가는 것, 아침에 결과를 받는 것까지입니다.
 
+**밤샘의 기본은 합치지 않는 것입니다.** 요청은 Autopilot-stack으로 두고, 각 풀 리퀘스트는 검증되고 초록불이 된 뒤 `merge-ready`에서 멈춥니다. 아침에 사람이 보고 합칩니다. 합치기까지 맡기는 Autopilot-full은 코드를 쓰지 않은 검증자가 실제 결과물로 따로 확인하는 고리가 있을 때만 고릅니다. CI 초록불과 그 일을 한 Claude 세션의 판단만으로는 합치지 않습니다.
+
+화면 없는 `--permission-mode auto`에서는 `permissions.ask`에 둔 `gh pr merge`가 사람을 부르지 못합니다. 합치기를 물리적으로 막으려면 대상 저장소의 `.claude/settings.json`에서 `Bash(gh pr merge *)`를 `deny`에 둡니다. 손순서는 6절, 권한 규칙의 까닭은 [12장 3절](./12-claude-code-tips.md#3-권한을-미리-허용하기)입니다.
+
 ## 한눈에
 
 | 순서 | 할 일 | 어디서 |
@@ -13,10 +17,10 @@
 | 3 | 어떤 돈으로 돌릴지 확인 (구독 / API 크레딧) | 브라우저 |
 | 4 | API 열쇠 넣기 | WSL |
 | 5 | 요청문을 파일로 쓰기 | WSL |
-| 6 | 시작 전 점검 (브랜치, 남은 작업 폴더, Docker, 절전) | WSL + 윈도 |
+| 6 | 시작 전 점검 (합치기 막기, 브랜치, 남은 작업 폴더, Docker, 절전) | WSL + 윈도 |
 | 7 | tmux 안에서 시작하고 빠져나오기 | WSL |
 | 8 | 일하고 있는지 확인 | 다른 WSL 창 |
-| 9 | 아침에 보고 받기 | WSL + 브라우저 |
+| 9 | 아침에 보고 받기. 합치기는 사람이 함 | WSL + 브라우저 |
 
 **명령은 한 줄씩 넣습니다.** 여러 줄을 한꺼번에 붙이면 앞 줄이 실패해도 다음 줄이 그대로 실행됩니다. 이 장의 12절 "막혔을 때"에 실제로 그렇게 생긴 사고가 있습니다.
 
@@ -126,7 +130,7 @@ nano ~/overnight.md
 **첫 줄은 슬래시 명령 대신 평범한 문장으로 씁니다.**
 
 ```text
-jstack 플러그인의 jstack-mode 스킬을 읽고 그 절차대로 일해 줘. 나는 자러 간다. 묻지 말고 정해서 진행하고, 정한 것은 보고에 남긴다.
+jstack 플러그인의 jstack-mode 스킬을 읽고 그 절차대로 일해 줘. 나는 자러 간다. 묻지 말고 정해서 진행하고, 정한 것은 보고에 남긴다. 합치지는 마. 각 일은 merge-ready에서 멈추고, 아침에 내가 보고 합친다.
 ```
 
 화면 없는 실행에서 `/jstack:jstack-mode`가 대화형과 똑같이 불리는지는 확인하지 못했습니다. 문장으로 쓰면 어느 쪽이든 스킬을 읽습니다([8장](./08-overnight.md)의 `/loop` 깨우는 말과 같은 까닭).
@@ -137,13 +141,44 @@ jstack 플러그인의 jstack-mode 스킬을 읽고 그 절차대로 일해 줘.
 목표: 아침에 내가 무엇을 할 수 있으면 되는가 (한 문장)
 근거: 읽을 명세와 화면 자료의 자리
 할 일: 번호를 매겨, 하나가 풀 리퀘스트 하나
-일하는 규칙: 순서, 합치는 조건, 두 번 실패하면 어떻게 하는지, 메모리, 하지 않는 것
+일하는 규칙: 순서, 합치지 않음(merge-ready에서 멈춤), 두 번 실패하면 어떻게 하는지, 메모리, 하지 않는 것
 아침 보고: 일마다 됐는지, 풀 리퀘스트 주소, 증거, 정한 것, 못 한 것. 맨 위에 내가 눌러 볼 순서
 ```
+
+기본 요청은 Autopilot-stack입니다. 예:
+
+```text
+이 목록은 오토파일럿으로 해. 서로 상관없는 일이야. 합치지는 마. 각 풀 리퀘스트는 검증하고 초록불이 된 뒤 merge-ready에서 멈춰. 아침에 내가 합칠게.
+```
+
+Autopilot-full은 아래가 모두 갖춰졌을 때만 요청문에 적습니다.
+
+- 코드를 쓰지 않은 검증자 무리가 있다. 작성 세션과 다른 하위 작업자가 실제 화면이나 명령으로 다시 확인한다.
+- CI 초록불과 작성 세션의 자기 판정만으로는 합치지 않는다고 요청문에 적는다.
+- 사람이 `.claude/settings.json`의 `gh pr merge` deny를 잠시 뺀다. deny가 남아 있으면 요청문이 합치라고 해도 합칠 수 없습니다.
+
+이 셋이 없으면 Autopilot-stack으로 둡니다. 화면 없는 밤샘에서는 검증 고리가 있어도 기본은 Autopilot-stack입니다.
 
 **앞선 작업이 남긴 브랜치가 있으면 요청문에 적습니다.** 예: "`feat/…` 브랜치에 1번 일이 커밋 셋으로 올라가 있다. 처음부터 다시 만들지 말고 읽어서 빠진 것만 채운다." 적지 않으면 같은 일을 새로 만들 수 있습니다.
 
 ## 6. 시작 전 점검
+
+**합치기 막기.** 대상 저장소(예: `dnajjak`)의 `.claude/settings.json`을 사람이 확인합니다. 본보기는 [`templates/claude/settings.example.json`](../../templates/claude/settings.example.json)입니다.
+
+```bash
+grep -n "gh pr merge" .claude/settings.json
+```
+
+`deny` 쪽에 `Bash(gh pr merge *)`가 나와야 합니다. 파일이 없거나 `ask`에만 있으면 본보기를 옮겨 고칩니다. `ask`는 사람이 보는 대화형에서 확인 창을 띄웁니다. 화면 없는 `--permission-mode auto`에서는 그 창에 답할 사람이 없습니다.
+
+| 목록 | 사람이 보는 대화형 | 화면 없는 밤샘 (`claude -p --permission-mode auto`) |
+|---|---|---|
+| `ask`에 `Bash(gh pr merge *)` | 합치기 전에 확인 창 | 답할 사람이 없음. 합치기를 막았다고 보지 않음 |
+| `deny`에 `Bash(gh pr merge *)` | 합치기 명령이 거부됨 | 합치기 명령이 거부됨. 자동 모드와 요청문의 허락도 이 줄을 뒤집지 못함 |
+
+기능 브랜치를 올리려면 `git push`가 돌아야 합니다. 본보기는 사람이 보는 대화형을 위해 `git push`를 `ask`에 둡니다. 밤샘에서 `--permission-prompts none`을 쓰면 `ask`에 걸린 명령은 거부됩니다. 그래서 밤샘 저장소에서는 `Bash(git push *)`를 `allow`로 옮기고, 강제 푸시와 `gh pr merge`는 `deny`에 그대로 둡니다.
+
+설정 파일은 사람이 고칩니다. 본보기는 `.claude/settings.json` 고치기도 `deny`에 두어, 밤샘 세션이 자기가 막힌 줄을 지우지 못하게 합니다.
 
 WSL 안에서 한 줄씩:
 
@@ -194,10 +229,11 @@ echo ${#ANTHROPIC_API_KEY}
 0이면 4절대로 다시 넣습니다. 그다음:
 
 ```bash
-claude -p "$(cat ~/overnight.md)" --permission-mode auto --model opus 2>&1 | tee ~/overnight.log
+claude -p "$(cat ~/overnight.md)" --permission-mode auto --permission-prompts none --model opus 2>&1 | tee ~/overnight.log
 ```
 
-- `--permission-mode auto`: 화면이 없어 권한을 물어볼 창이 없으므로, 저장소의 거부 목록(`.claude/settings.json`의 deny)은 지키면서 나머지는 스스로 판단해 진행하게 합니다.
+- `--permission-mode auto`: 화면이 없어 권한을 물어볼 창이 없으므로, 분류기가 요청과 맞는 동작만 통과시키게 합니다. 저장소의 `deny`는 이 모드에서도 먼저 막습니다.
+- `--permission-prompts none`: 확인 창에 답할 사람이 없으니, 확인이 필요한 호출은 거부하고 실행은 이어 가게 합니다(`claude --help`, 2.1.355). `ask`에 둔 명령도 여기서 거부됩니다. 합치기를 막는 줄은 6절처럼 `deny`에 둡니다.
 - `2>&1 | tee ~/overnight.log`: 화면에 찍히는 것을 파일에도 남깁니다.
 - 첫 줄에 커넥터 경고가 나오고 그 뒤로 아무것도 안 나오는 것이 정상입니다. **`-p`는 다 끝난 뒤에 마지막 보고만 찍습니다.**
 
@@ -303,7 +339,7 @@ tmux new -s night2
 tmux 안에서 열쇠를 확인한 뒤:
 
 ```bash
-claude -p "$(cat ~/second.md)" --permission-mode auto --model opus 2>&1 | tee ~/second.log
+claude -p "$(cat ~/second.md)" --permission-mode auto --permission-prompts none --model opus 2>&1 | tee ~/second.log
 ```
 
 - tmux 세션 이름(`night2`)과 로그 파일(`~/second.log`)을 다르게 합니다.
@@ -318,11 +354,13 @@ tail -150 ~/overnight.log
 
 이것이 마지막 보고입니다. Console의 사용량 화면에서 쓴 금액도 봅니다. 보고 읽는 법과 아침 감사는 [8장](./08-overnight.md)과 [6장](./06-reading-reports.md)을 따릅니다.
 
+합치기는 사람이 합니다. `gh pr list`로 열린 풀 리퀘스트를 보고, 보고의 증거와 CI를 확인한 뒤 합칩니다. 기본 밤샘은 여기서 사람이 끝냅니다.
+
 로그가 비어 있거나 오류로 끝났으면 `tail -30 ~/overnight.log`를 봅니다. 지출 한도에 걸렸거나, 컴퓨터가 잠들었거나, 열쇠가 없는 창에서 시작한 경우가 많습니다.
 
 ## 12. 막혔을 때
 
-모두 2026-12-22에 실제로 만난 것입니다.
+앞의 열한 줄은 2026-12-22에 실제로 만난 것입니다. 합치기와 `git push` 두 줄은 같은 날 밤샘 뒤에 이 장을 고치며 적은 것입니다.
 
 | 보인 것 | 뜻 | 할 일 |
 |---|---|---|
@@ -337,6 +375,8 @@ tail -150 ~/overnight.log
 | `.wslconfig`를 고쳤는데 `free -h`가 옛 값 | 껐다 켜지 않음 | 2절 |
 | `git status`에 `?? .claude/worktrees/` | 멈춘 작업의 작업 폴더가 남음 | 6절 |
 | `echo ${#ANTHROPIC_API_KEY}`가 0 | 이 창(또는 tmux 세션)에 열쇠가 없음 | 4절대로 다시 넣기 |
+| 아침에 풀 리퀘스트가 `main`에 합쳐져 있음 | 요청문이 합치라고 읽혔거나, `gh pr merge`가 `deny`에 없음 | 6절. 합치기는 사람이 아침에. 요청문은 5절의 Autopilot-stack |
+| 브랜치가 원격에 안 올라감 | 밤샘 저장소에서 `git push`가 `ask`에 남아 있고 `--permission-prompts none`이 거부함 | 6절. 밤샘에서는 `git push`를 `allow`로 |
 
 ## 확인한 것과 확인하지 못한 것
 
@@ -346,12 +386,17 @@ tail -150 ~/overnight.log
 - `claude -p … --permission-mode auto`가 tmux 안에서 작업 폴더와 브랜치를 스스로 만들며 진행함.
 - 주 작업자의 기록은 `~/.claude/projects/<폴더>/<세션>.jsonl`, 하위 작업자의 기록은 `~/.claude/projects/<폴더>/<세션>/subagents/agent-*.jsonl`에 쌓이고, 8절의 `grep` 줄로 최근 동작과 맡긴 일을 읽을 수 있음.
 - 작업자가 따로 작업 폴더를 만들지 않고 저장소 폴더에서 바로 브랜치를 바꿔 일하는 경우가 있음.
-- 12절 표의 증상과 처리.
+- 12절 표의 앞 열한 줄 증상과 처리.
+
+**이 장을 고치게 된 일**
+
+- 화면 없는 `--permission-mode auto` 밤샘이 대상 저장소에서 사람 검토 없이 `main`에 풀 리퀘스트를 합쳤습니다. 요청문은 합치는 쪽으로 읽혔고, 저장소 설정에는 `gh pr merge` 막기가 없었습니다. 그래서 기본을 Autopilot-stack으로 두고, 합치기는 `deny`로 막습니다.
 
 **확인하지 못한 것**
 
 - 크레딧이 `-p` 실행의 어느 항목으로 깎이는지 (Console 사용량 화면에서 확인할 것).
 - `-p` 안에서 `/jstack:` 슬래시 명령이 대화형과 똑같이 불리는지.
-- 하룻밤 내내 돌아 풀 리퀘스트를 열고 자동 리뷰를 기다렸다 합치는 데까지 완주하는지. 처음 돌릴 때는 아침 보고로 확인합니다.
+- `--permission-prompts none`을 붙인 명령을 하룻밤 내내 돌려, 풀 리퀘스트를 열고 merge-ready에서 멈추는지. 처음 돌릴 때는 아침 보고로 확인합니다.
+- `-p` 기본값 `--permission-prompts host`에서 답할 호스트가 없을 때 `ask` 호출이 기다리는지 거부하는지. 그래서 합치기 막기는 `deny`에 둡니다.
 
 다음: [안내서 차례](./README.md)

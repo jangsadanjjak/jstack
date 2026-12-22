@@ -107,7 +107,8 @@ worktree는 파일만 나눕니다. **포트, DB, 캐시는 나누지 않습니�
   {
     "permissions": {
       "allow": ["Bash(npm run test *)", "Bash(git diff *)"],
-      "deny": ["Read(./.env)", "Read(./.env.*)", "Bash(git push --force*)"]
+      "ask": ["Bash(git push *)"],
+      "deny": ["Read(./.env)", "Read(./.env.*)", "Bash(git push --force*)", "Bash(gh pr merge *)"]
     }
   }
   ```
@@ -120,6 +121,7 @@ worktree는 파일만 나눕니다. **포트, DB, 캐시는 나누지 않습니�
   - `Read(...)` deny는 같은 경로의 고치기·쓰기도 막습니다.
   - 내 컴퓨터에만 둘 것은 `.claude/settings.local.json`(git에 안 들어감). 권한 질문에서 "다시 묻지 않기"를 고르면 Claude Code가 이 파일에 적습니다.
   - 확인: 세션 안에서 `/status`의 `Setting sources` 줄, 거부된 항목은 `claude doctor`.
+  - **합치기.** 사람이 보는 대화형에서 합치기 전에 묻고 싶으면 `Bash(gh pr merge *)`를 `ask`에 둘 수 있습니다. 화면 없는 밤샘에서 합치기를 막으려면 같은 줄을 `deny`에 둡니다. 본보기의 기본은 `deny`입니다. `ask`와 `deny`가 화면 없는 `--permission-mode auto`에서 어떻게 다른지는 3-4.
 - **언제**: 저장소를 처음 jstack으로 쓸 때 한 번. 그 뒤로는 3-3으로 늘립니다.
 
 ### 3-3. 자주 묻는 안전한 명령을 찾아 허용 목록에 더한다 (#04.20)
@@ -131,8 +133,14 @@ worktree는 파일만 나눕니다. **포트, DB, 캐시는 나누지 않습니�
 ### 3-4. 자동 모드 (#07.04)
 
 - **무엇을**: 권한 질문을 사람 대신 별도의 판별기(분류 모델)가 보고, 요청과 맞는 동작만 통과시킵니다. 여러 세션을 함께 돌릴 때 질문이 끼어들지 않게 하는 방법입니다.
-- **어떻게**: `Shift+Tab`으로 auto, 또는 `claude --permission-mode auto`. 쓸 수 있는 요금제·모델이 정해져 있습니다(공식 문서 Permission modes). 3-2의 deny는 자동 모드에서도 먼저 막는 것으로 읽힙니다(공식 문서의 규칙 순서에서 추론, 따로 시험하지는 않음).
-- **언제**: 3-2로 허용·막기 목록을 먼저 적은 뒤. 운영 서버나 돈이 걸린 일을 하는 세션에서는 쓰지 않습니다. 판별기가 막아 줄 것이라 믿지 말고, 막아야 할 것은 deny에 적습니다.
+- **어떻게**: `Shift+Tab`으로 auto, 또는 `claude --permission-mode auto`. 쓸 수 있는 요금제·모델이 정해져 있습니다(공식 문서 Permission modes).
+- **deny와 ask** (공식 문서 Permission modes, Configure permissions, Configure auto mode. 2026-12-22):
+  - `deny`는 모든 모드에서 먼저 막습니다. `bypassPermissions`에서도 막습니다. 분류기와 요청문의 허락도 `deny`를 뒤집지 못합니다.
+  - `ask`는 자동 모드에서도 확인 창을 띄웁니다. 분류기는 `ask`에 걸린 동작을 대신 승인하지 못합니다.
+  - 화면 없는 `claude -p`에서는 그 확인 창에 답할 사람이 없습니다. `--permission-prompts none`이면 확인이 필요한 호출은 거부되고 실행은 이어집니다(`claude --help`, 2.1.355). 기본값 `host`에서 답할 호스트가 없을 때 기다리는지 거부하는지는 이 장에서 따로 돌리지 않았습니다.
+  - 그래서 사람이 자리를 비운 실행에서 합치기를 막으려면 `Bash(gh pr merge *)`를 `deny`에 둡니다. `ask`는 사람이 답할 수 있을 때의 확인 창입니다.
+  - 자동 모드의 기본 판별 목록에는 "사람이 승인하지 않은 풀 리퀘스트 합치기"가 있습니다. 대화에서 허락하면 일부 막힘이 풀릴 수 있습니다. 요청문에 "합쳐"가 있으면 판별기가 허락으로 읽을 수 있으니, 판별기에 맡기지 말고 `deny`에 적습니다.
+- **언제**: 3-2로 허용·막기 목록을 먼저 적은 뒤. 운영 서버나 돈이 걸린 일을 하는 세션에서는 쓰지 않습니다. 판별기가 막아 줄 것이라 믿지 말고, 막아야 할 것은 deny에 적습니다. 밤샘 손순서와 대상 저장소 설정은 [13장](./13-wsl-api-overnight.md).
 
 ### 3-5. 샌드박스 (#07.06)
 
@@ -218,7 +226,7 @@ worktree는 파일만 나눕니다. **포트, DB, 캐시는 나누지 않습니�
 
 ## 6. 오래 도는 작업과 밤사이 실행
 
-jstack은 이 부분을 [8장](./08-overnight.md)(맡기는 계약서)과 [9장](./09-auto-review-and-start.md)(예약 작업 본보기)에서 다룹니다. 여기서는 도구만.
+jstack은 이 부분을 [8장](./08-overnight.md)(맡기는 계약서), [9장](./09-auto-review-and-start.md)(예약 작업 본보기), [13장](./13-wsl-api-overnight.md)(화면 없이 돌리는 손순서와 합치기 막기)에서 다룹니다. 여기서는 도구만. 밤샘의 기본은 합치지 않고 merge-ready에서 멈추는 Autopilot-stack입니다.
 
 ### 6-1. `/loop` — 세션이 켜져 있는 동안 되풀이 (#04.13)
 
@@ -284,12 +292,13 @@ jstack은 이 부분을 [8장](./08-overnight.md)(맡기는 계약서)과 [9장]
 
 | 확인 방법 | 항목 |
 |---|---|
-| `claude --help` (2.1.353) | `-w/--worktree`, `--tmux`, `--bg`, `claude agents`·`attach`, `-n/--name`, `--permission-mode`(acceptEdits, auto, bypassPermissions, manual, dontAsk, plan), `--dangerously-skip-permissions`, `--effort`, `--fork-session`, `-p`의 확인 창 건너뛰기, `claude plugin disable`·`details`, `claude doctor` |
+| `claude --help` (2.1.353, 합치기 막기 절은 2.1.355) | `-w/--worktree`, `--tmux`, `--bg`, `claude agents`·`attach`, `-n/--name`, `--permission-mode`(acceptEdits, auto, bypassPermissions, manual, dontAsk, plan), `--dangerously-skip-permissions`, `--permission-prompts`(host, none), `--effort`, `--fork-session`, `-p`의 확인 창 건너뛰기, `claude plugin disable`·`details`, `claude doctor` |
 | 공식 문서 Commands | `/clear`, `/compact`, `/rewind`, `/btw`, `/branch`, `/plan`, `/effort`, `/color`, `/rename`, `/statusline`, `/fewer-permission-prompts`, `/simplify`, `/loop`, `/schedule`, `/recap`, `/sandbox`, `/doctor`(별칭 `/checkup`), `/usage`, `/skills` |
 | 공식 문서 Configure permissions, Settings | allow·ask·deny 순서, `*` 위치, 이은 명령, Bash 규칙의 한계, `Read` deny, `$schema`, `settings.local.json` |
-| 공식 문서 Permission modes | `Shift+Tab` 순환, 자동 모드 조건, bypassPermissions의 위험 |
+| 공식 문서 Permission modes, Configure auto mode | `Shift+Tab` 순환, 자동 모드 조건, bypassPermissions의 위험, deny는 모든 모드에서 막음, ask는 자동 모드에서도 확인 창, 사람이 승인하지 않은 PR 합치기는 판별 목록에 있음 |
+| 공식 문서 Headless | `-p`와 `--permission-mode auto`, `--permission-prompts none`이면 확인이 필요한 호출은 거부 |
 | 공식 문서 Worktrees | 만들어지는 곳, 정리, `.worktreeinclude`, 공유되는 것 |
 | 공식 문서 Hooks, Costs | 훅 이름(`PostToolUse`, `SessionStart`, `PostCompact`, `Stop`, `SubagentStop`), Stop 훅으로 막기, `Esc` 두 번 되감기, `/usage` 내역 |
-| **확인하지 못함** | 세션 하나가 쓰는 메모리 양(1-5). 그 저장소가 말하는 숫자들(사람 수, 비용, 퍼센트) |
+| **확인하지 못함** | 세션 하나가 쓰는 메모리 양(1-5). 그 저장소가 말하는 숫자들(사람 수, 비용, 퍼센트). `-p` 기본값 `host`에서 답할 호스트가 없을 때 `ask` 호출이 기다리는지 거부하는지 |
 
-다음: [차례로](./README.md)
+다음: [WSL에서 API 크레딧으로 밤샘 작업 돌리기](./13-wsl-api-overnight.md)

@@ -35,6 +35,7 @@ bash bootstrap.sh <GitHub 계정/저장소>
 2. `claude`를 켜고 구독 계정으로 로그인합니다.
 3. Claude Code 안에서 `/jstack:setup-jstack`으로 모델과 예산을 고릅니다(아래 「모델 고르기」).
 4. 자동 리뷰를 쓰는 저장소라면 비밀 값은 저장소에 이미 들어 있으니 다시 넣지 않아도 됩니다([9장](./09-auto-review-and-start.md)).
+5. 대상 저장소에 [`templates/claude/settings.example.json`](../../templates/claude/settings.example.json)을 옮겨 `.claude/settings.json`을 만듭니다. 밤샘을 돌릴 저장소는 `Bash(gh pr merge *)`가 `deny`에 있는지 봅니다([13장](./13-wsl-api-overnight.md)).
 
 스크립트는 끝날 때 남은 일을 그 컴퓨터에 맞춰 다시 알려 줍니다.
 
