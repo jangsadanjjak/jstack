@@ -64,17 +64,25 @@ flowchart TD
 
 ## 하룻밤에 일이 여러 개일 때
 
-```text
-/jstack:jstack-mode 이 목록 전부 풀 오토파일럿. 서로 상관없는 일이야. 아침까지 합쳐 놔.
-```
-
-[Autopilot-full](../../skills/jstack-mode/playbooks/autopilot-full.md)은 PR마다 주인 하위 작업자를 하나씩 두고(각자 worktree), 새 검증자 무리가 코드가 준비된 시점을 확인한 뒤에만 합칩니다. 아무도 자기 판정으로 합치지 않습니다.
+밤샘의 기본은 합치지 않는 쪽입니다. 각 PR은 검증되고 초록불이 된 뒤 `merge-ready`에서 멈춥니다. 아침에 사람이 보고 합칩니다.
 
 ```text
 /jstack:jstack-mode 이 다섯 개 오토파일럿으로 해. 합치지는 마. 아침에 내가 합칠게.
 ```
 
-[Autopilot-stack](../../skills/jstack-mode/playbooks/autopilot-stack.md)은 합치기만 빼고 같습니다. 일어나면 판정이 붙은 PR들이 기다립니다.
+[Autopilot-stack](../../skills/jstack-mode/playbooks/autopilot-stack.md)은 PR마다 주인 하위 작업자를 하나씩 두고(각자 worktree), 합치기만 빼고 Autopilot-full과 같습니다. 일어나면 판정이 붙은 PR들이 기다립니다.
+
+합치기까지 맡기는 것은 고급 선택입니다. 아래가 모두 갖춰진 뒤에만 고릅니다.
+
+- 코드를 쓰지 않은 검증자 무리가 있습니다. 작성 세션과 다른 하위 작업자가 실제 화면이나 명령으로 다시 확인합니다.
+- CI 초록불과 그 일을 한 Claude 세션의 자기 판정만으로는 합치지 않습니다.
+- 사람이 대상 저장소 `.claude/settings.json`의 `Bash(gh pr merge *)` deny를 잠시 뺍니다. 화면 없는 실행에서 `ask`만으로는 합치기를 막았다고 보지 않습니다([12장](./12-claude-code-tips.md#3-권한을-미리-허용하기), [13장](./13-wsl-api-overnight.md)).
+
+```text
+/jstack:jstack-mode 이 목록 전부 풀 오토파일럿. 서로 상관없는 일이야. 아침까지 합쳐 놔.
+```
+
+[Autopilot-full](../../skills/jstack-mode/playbooks/autopilot-full.md)은 새 검증자 무리가 코드가 준비된 시점을 확인한 뒤에만 합칩니다. 아무도 자기 판정으로 합치지 않습니다. 검증 고리가 없으면 Autopilot-stack으로 둡니다.
 
 ## 내 컴퓨터를 꺼도 돌게
 
@@ -82,6 +90,6 @@ flowchart TD
 
 **주의:** 시간은 끝 조건이 아닙니다. "네 시간 동안 해"는 확인할 것이 없어서, 일어나면 결과 대신 네 시간의 움직임만 남습니다. 통과/실패가 갈리는 조건을 주세요.
 
-윈도 WSL에서 API 크레딧으로 화면 없이 돌리는 손순서는 [13장](./13-wsl-api-overnight.md)에 있습니다.
+윈도 WSL에서 API 크레딧으로 화면 없이 돌리는 손순서와, 합치기를 `.claude/settings.json`의 deny로 막는 법은 [13장](./13-wsl-api-overnight.md)에 있습니다.
 
 다음: [자동 리뷰와 자동 시작 켜기](./09-auto-review-and-start.md)

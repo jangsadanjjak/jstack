@@ -13,12 +13,12 @@ jstack은 Claude에게 일을 하나하나 지시하지 않을 때 가장 잘 �
 5. [검증](./05-verification.md) — 실제로 돌려 보는 검증 스킬, 상태 그림, TLA+와 무작위 값 테스트, PR 열기와 합치기.
 6. [보고 읽는 법](./06-reading-reports.md) — 실측 · 추론 · 추측 표시와 결정 기록 읽기.
 7. [실수를 검사로 옮기기](./07-mistakes-to-checks.md) — `/jstack:correct`, `/jstack:reflect`, 나만의 모드 만들기.
-8. [밤사이 맡기기](./08-overnight.md) — 자리를 비우는 동안 일을 맡기는 계약서 쓰는 법.
+8. [밤사이 맡기기](./08-overnight.md) — 자리를 비우는 동안 일을 맡기는 계약서 쓰는 법. 기본은 합치지 않고 merge-ready에서 멈추기.
 9. [자동 리뷰와 자동 시작 켜기](./09-auto-review-and-start.md) — GitHub Actions와 Claude 예약 작업 본보기를 저장소에 넣는 법.
 10. [토큰 아끼기](./10-saving-tokens.md) — 예산 낮추기와 그 밖의 방법.
 11. [자주 걸리는 곳](./11-pitfalls.md) — 흔한 실수와 바로 쓸 요청 예시.
 12. [Claude Code라는 도구를 다루는 요령](./12-claude-code-tips.md) — 여러 세션 함께 돌리기, 권한 미리 허용하기, 훅, 대화 다루기. 보리스 체르니 팁 모음에서 고른 것.
-13. [WSL에서 API 크레딧으로 밤샘 작업 돌리기](./13-wsl-api-overnight.md) — WSL 창 열기부터 열쇠 넣기, tmux에서 화면 없이 돌리기, 일하는지 확인, 막혔을 때까지.
+13. [WSL에서 API 크레딧으로 밤샘 작업 돌리기](./13-wsl-api-overnight.md) — WSL 창 열기부터 열쇠 넣기, 합치기 막기, tmux에서 화면 없이 돌리기, 일하는지 확인, 막혔을 때까지.
 
 처음에는 차례대로 읽으세요. 그다음부터는 필요한 장만 펴 보면 됩니다.
 
